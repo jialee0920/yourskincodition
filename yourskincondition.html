@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>YOUR SKIN CONDITION</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --panel: #14141c;
+      --neon-blue: #7b8cff;
+      --neon-green: #6dffd8;
+      --neon-pink: #ff7ad9;
+      --text: #eaeaf0;
+      --muted: #9a9ab0;
+      --soil: #3b2f1e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 32px;
+      color: var(--text);
+    }
+
+    h1 {
+      font-size: 48px;
+      margin-bottom: 44px;
+      text-align: center;
+      color: var(--neon-blue);
+      text-shadow: 0 0 22px rgba(123,140,255,0.85);
+      letter-spacing: 1px;
+      font-weight: 800;
+    }
+
+    .layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 28px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 0 40px rgba(123,140,255,0.15);
+    }
+
+    .mode-toggle {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .mode-toggle button {
+      flex: 1;
+      padding: 14px 0;
+      border-radius: 14px;
+      border: 1px solid rgba(123,140,255,0.4);
+      background: transparent;
+      color: var(--neon-blue);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-toggle button.active {
+      background: rgba(123,140,255,0.2);
+      box-shadow: 0 0 18px rgba(123,140,255,0.6);
+      color: #fff;
+    }
+
+    .slider-group { margin-bottom: 26px; }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .value {
+      color: var(--neon-green);
+      text-shadow: 0 0 8px rgba(109,255,216,0.7);
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--neon-blue);
+    }
+
+    .score-main {
+      margin-top: 30px;
+      background: linear-gradient(135deg, #1c1c2e, #14142a);
+      border-radius: 18px;
+      padding: 26px;
+      text-align: center;
+      border: 1px solid rgba(123,140,255,0.4);
+      box-shadow: 0 0 28px rgba(123,140,255,0.4);
+    }
+
+    .score-main .label { color: var(--muted); margin-bottom: 6px; }
+    .score-main .score {
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--neon-pink);
+      text-shadow: 0 0 18px rgba(255,122,217,0.8);
+    }
+
+    .score-desc {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--neon-green);
+      text-shadow: 0 0 8px rgba(109,255,216,0.6);
+    }
+
+    .right h2 {
+      font-size: 20px;
+      margin: 28px 0 18px;
+      color: var(--neon-green);
+      text-shadow: 0 0 10px rgba(109,255,216,0.6);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .score-box {
+      background: #0f0f18;
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      border: 1px solid rgba(123,140,255,0.3);
+    }
+
+    .score-box .score {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--neon-pink);
+      text-shadow: 0 0 14px rgba(255,122,217,0.7);
+    }
+
+    .bar-wrap { margin-top: 14px; }
+    .bar {
+      height: 16px;
+      background: #1a1a26;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .bar-inner {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #7b8cff, #6dffd8);
+      box-shadow: 0 0 14px rgba(123,140,255,0.7);
+      transition: width 0.4s ease;
+    }
+
+    .diff-box {
+      background: #0f0f18;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      border: 1px solid rgba(123,140,255,0.3);
+    }
+
+    .diff-score {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--neon-pink);
+      margin-bottom: 10px;
+    }
+
+    .soil { position: relative; height: 120px; margin: 18px 0 10px; }
+    .soil-ground { position: absolute; bottom: 0; width: 100%; height: 28px; background: var(--soil); border-radius: 0 0 14px 14px; }
+    .plant { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 44px; display: none; }
+    .plant.active { display: block; }
+
+    .diff-desc { font-size: 14px; color: var(--neon-green); text-shadow: 0 0 8px rgba(109,255,216,0.6); }
+
+    .photo-section { max-width: 1200px; margin: 48px auto 0; }
+    .photo-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .photo-box { background: #0f0f18; border-radius: 16px; padding: 16px; text-align: center; border: 1px solid rgba(123,140,255,0.25); }
+    .photo-label { font-size: 13px; color: var(--muted); margin-bottom: 10px; letter-spacing: 1px; }
+    .photo-img { height: 220px; border-radius: 12px; border: 1px dashed rgba(123,140,255,0.35); display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: pointer; background-size: cover; background-position: center; }
+  </style>
+</head>
+<body>
+
+<h1>YOUR SKIN CONDITION</h1>
+
+<div class="layout">
+
+  <!-- 좌측 -->
+  <div class="panel">
+    <div class="mode-toggle">
+      <button id="beforeBtn" class="active">웰니스 라운지 전</button>
+      <button id="afterBtn">웰니스 라운지 후</button>
+    </div>
+
+    <div class="slider-group">
+      <label>💧 수분 수치 <span class="value" id="moistureValue">50%</span></label>
+      <input type="range" id="moisture" min="0" max="99" value="50" />
+    </div>
+
+    <div class="slider-group">
+      <label>✨ 유분 수치 <span class="value" id="oilValue">50%</span></label>
+      <input type="range" id="oil" min="0" max="99" value="50" />
+    </div>
+
+    <div class="slider-group">
+      <label>🌿 탄력 점수 <span class="value" id="elasticValue">50점</span></label>
+      <input type="range" id="elastic" min="0" max="99" value="50" />
+    </div>
+
+    <div class="score-main">
+      <div class="label">현재 피부 점수</div>
+      <div class="score" id="skinScore">50점</div>
+      <div class="score-desc" id="scoreDesc">현재 피부 컨디션을 종합한 점수입니다.</div>
+    </div>
+  </div>
+
+  <!-- 우측 -->
+  <div class="panel right">
+
+    <h2>웰니스 라운지 전 / 후 비교</h2>
+    <div class="compare-grid">
+      <div class="score-box">
+        <div class="label">라운지 전</div>
+        <div class="score" id="beforeScoreBig">50점</div>
+        <div class="bar-wrap"><div class="bar"><div class="bar-inner" id="barBefore"></div></div></div>
+      </div>
+      <div class="score-box">
+        <div class="label">라운지 후</div>
+        <div class="score" id="afterScoreBig">-</div>
+        <div class="bar-wrap"><div class="bar"><div class="bar-inner" id="barAfter"></div></div></div>
+      </div>
+    </div>
+
+    <h2>컨디션 변화</h2>
+    <div class="diff-box">
+      <div class="diff-score" id="diffScore">+0점</div>
+      <div class="soil">
+        <div class="soil-ground"></div>
+        <div class="plant" id="plant0">🌱</div>
+        <div class="plant" id="plant1">🌿</div>
+        <div class="plant" id="plant2">🌸</div>
+      </div>
+      <div class="diff-desc" id="diffDesc">전/후 점수를 조정해 주세요.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 하단 전체 폭 사진 비교 -->
+<div class="photo-section" id="photoSection">
+  <h2>피부 측정 전 / 후 사진 비교</h2>
+  <div class="photo-compare">
+    <div class="photo-box">
+      <div class="photo-label">BEFORE</div>
+      <label>
+        <input type="file" accept="image/*" hidden onchange="previewPhoto(event,'beforePhoto')" />
+        <div class="photo-img" id="beforePhoto">전 사진 업로드</div>
+      </label>
+    </div>
+    <div class="photo-box">
+      <div class="photo-label">AFTER</div>
+      <label>
+        <input type="file" accept="image/*" hidden onchange="previewPhoto(event,'afterPhoto')" />
+        <div class="photo-img" id="afterPhoto">후 사진 업로드</div>
+      </label>
+    </div>
+  </div>
+</div>
+
+<script>
+  const sliders = {
+    moisture: document.getElementById('moisture'),
+    oil: document.getElementById('oil'),
+    elastic: document.getElementById('elastic')
+  };
+
+  const values = {
+    moisture: document.getElementById('moistureValue'),
+    oil: document.getElementById('oilValue'),
+    elastic: document.getElementById('elasticValue')
+  };
+
+  const skinScoreEl = document.getElementById('skinScore');
+  const scoreDescEl = document.getElementById('scoreDesc');
+  const beforeBig = document.getElementById('beforeScoreBig');
+  const afterBig = document.getElementById('afterScoreBig');
+  const barBefore = document.getElementById('barBefore');
+  const barAfter = document.getElementById('barAfter');
+
+  const diffScoreEl = document.getElementById('diffScore');
+  const diffDescEl = document.getElementById('diffDesc');
+  const plants = [
+    document.getElementById('plant0'),
+    document.getElementById('plant1'),
+    document.getElementById('plant2')
+  ];
+
+  let mode = 'before';
+  const state = {
+    before: { m: 50, o: 50, e: 50, score: null },
+    after:  { m: 50, o: 50, e: 50, score: null }
+  };
+
+  function calc(m, o, e) {
+    // 1) 수분/유분이 50에 가까울수록 높은 점수 (정규화)
+    const moistureBalance = Math.max(0, 1 - Math.abs(m - 50) / 50);
+    const oilBalance = Math.max(0, 1 - Math.abs(o - 50) / 50);
+
+    // 2) 수분-유분 차이가 적을수록 높은 점수
+    const balanceHarmony = Math.max(0, 1 - Math.abs(m - o) / 50);
+
+    // 3) 탄력은 높을수록 그대로 가점
+    const elasticScore = e / 99;
+
+    // 가중치 설계
+    const total = (
+      moistureBalance * 0.3 +
+      oilBalance * 0.3 +
+      balanceHarmony * 0.2 +
+      elasticScore * 0.2
+    );
+
+    return Math.round(total * 99);
+  }
+
+  function updateUI(){
+    const s = state[mode];
+    const m = +sliders.moisture.value;
+    const o = +sliders.oil.value;
+    const e = +sliders.elastic.value;
+
+    s.m = m; s.o = o; s.e = e;
+
+    values.moisture.textContent = m+'%';
+    values.oil.textContent = o+'%';
+    values.elastic.textContent = e+'점';
+
+    const score = calc(m,o,e);
+    s.score = score;
+    skinScoreEl.textContent = score+'점';
+
+    if(score < 40) scoreDescEl.textContent = '수분·유분 밸런스 회복이 필요한 상태입니다.';
+    else if(score < 60) scoreDescEl.textContent = '피부 유수분 균형이 다소 흔들리는 상태입니다.';
+    else if(score < 80) scoreDescEl.textContent = '유수분 밸런스가 안정적으로 유지되고 있습니다.';
+    else scoreDescEl.textContent = '유수분 균형과 탄력이 매우 좋은 이상적인 상태입니다.';
+
+    if(state.before.score!==null){ beforeBig.textContent = state.before.score+'점'; barBefore.style.width = state.before.score+'%'; }
+    if(state.after.score!==null){ afterBig.textContent = state.after.score+'점'; barAfter.style.width = state.after.score+'%'; }
+
+    if(state.before.score!==null && state.after.score!==null){
+      const diff = state.after.score - state.before.score;
+      diffScoreEl.textContent = (diff>=0?'+':'') + diff + '점';
+      plants.forEach(p=>p.classList.remove('active'));
+      if(diff < 5){ plants[0].classList.add('active'); diffDescEl.textContent = '컨디션 변화가 시작된 단계입니다.'; }
+      else if(diff < 15){ plants[1].classList.add('active'); diffDescEl.textContent = '피부 환경이 안정화되고 있습니다.'; }
+      else { plants[2].classList.add('active'); diffDescEl.textContent = '피부 컨디션이 매우 좋아진 상태입니다.'; }
+    }
+  }
+
+  Object.values(sliders).forEach(s=>s.addEventListener('input',updateUI));
+
+  document.getElementById('beforeBtn').onclick=()=>{
+    mode='before'; beforeBtn.classList.add('active'); afterBtn.classList.remove('active');
+    sliders.moisture.value = state.before.m;
+    sliders.oil.value = state.before.o;
+    sliders.elastic.value = state.before.e;
+    updateUI();
+  };
+
+  document.getElementById('afterBtn').onclick=()=>{
+    mode='after'; afterBtn.classList.add('active'); beforeBtn.classList.remove('active');
+    sliders.moisture.value = state.after.m;
+    sliders.oil.value = state.after.o;
+    sliders.elastic.value = state.after.e;
+    updateUI();
+  };
+
+  function previewPhoto(e,id){
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      const box = document.getElementById(id);
+      box.style.backgroundImage = `url(${ev.target.result})`;
+      box.textContent = '';
+    };
+    r.readAsDataURL(f);
+  }
+
+  updateUI();
+</script>
+
+</body>
+</html>
